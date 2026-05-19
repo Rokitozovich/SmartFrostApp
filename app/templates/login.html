@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-shell">
+    <div class="card smart-panel auth-card">
+        <div class="card-body">
+            <div class="hero-badge">🔐 Безопасный вход в систему</div>
+            <div class="auth-title">Вход в SmartFrost</div>
+            <p class="auth-subtitle">Продолжи управление продуктами, сроками годности и запасами.</p>
+
+            <form method="post">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label") }}
+                    {{ form.email(class="form-control", placeholder="Введите email") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.password.label(class="form-label") }}
+                    {{ form.password(class="form-control", placeholder="Введите пароль") }}
+                </div>
+
+                <div class="form-check mb-4">
+                    {{ form.remember(class="form-check-input") }}
+                    {{ form.remember.label(class="form-check-label") }}
+                </div>
+
+                {{ form.submit(class="btn btn-primary w-100 py-3") }}
+            </form>
+
+            <div class="soft-divider"></div>
+
+            <div class="text-center">
+                <a href="{{ url_for('main.register') }}">Нет аккаунта? Зарегистрироваться</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

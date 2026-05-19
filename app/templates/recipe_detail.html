@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="hero-badge">👨‍🍳 Детали рецепта</div>
+        <div class="page-title">{{ recipe_data.recipe.title }}</div>
+        <p class="page-subtitle">{{ recipe_data.recipe.category }}</p>
+    </div>
+    <a href="{{ url_for('main.recipes') }}" class="btn btn-outline-secondary">Назад к рецептам</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card smart-panel h-100">
+            <div class="card-body">
+                <h3 class="mb-3">Ингредиенты</h3>
+
+                {% if recipe_data.can_cook %}
+                    <div class="status-banner success">Все ингредиенты есть. Можно готовить.</div>
+                {% else %}
+                    <div class="status-banner warning">Часть ингредиентов отсутствует.</div>
+                {% endif %}
+
+                <ul class="list-group list-group-flush">
+                    {% for ingredient in recipe_data.available %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ ingredient.name }}</strong><br>
+                                <small class="text-muted">{{ ingredient.amount }}</small>
+                            </div>
+                            <span class="badge bg-success">Есть</span>
+                        </li>
+                    {% endfor %}
+
+                    {% for ingredient in recipe_data.missing %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ ingredient.name }}</strong><br>
+                                <small class="text-muted">{{ ingredient.amount }}</small>
+                            </div>
+                            <span class="badge bg-danger">Нет</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card smart-panel h-100">
+            <div class="card-body">
+                <h3 class="mb-3">Как готовить</h3>
+                <p class="text-muted mb-4">{{ recipe_data.recipe.short_description }}</p>
+                <div class="recipe-instruction-box">{{ recipe_data.recipe.instructions }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

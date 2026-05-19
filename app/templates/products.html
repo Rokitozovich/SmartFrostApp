@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">Список продуктов</h1>
+        <p class="text-muted mb-0">Управление сроками годности и остатками продуктов.</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if expired_count > 0 %}
+            <form action="{{ url_for('main.delete_expired_products') }}" method="post">
+                <button type="submit" class="btn btn-outline-danger" onclick="return confirmDeleteExpired()">
+                    В корзину просроченные
+                </button>
+            </form>
+        {% endif %}
+        <a href="{{ url_for('main.add_product') }}" class="btn btn-primary">Добавить продукт</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Поиск</label>
+                <input type="text" name="q" class="form-control" placeholder="Название или категория" value="{{ q }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Статус</label>
+                <select name="status" class="form-select">
+                    <option value="">Все</option>
+                    <option value="fresh" {% if status_filter == 'fresh' %}selected{% endif %}>Свежие</option>
+                    <option value="expiring" {% if status_filter == 'expiring' %}selected{% endif %}>Скоро истекают</option>
+                    <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Просроченные</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Сортировка</label>
+                <select name="sort" class="form-select">
+                    <option value="expiry_asc" {% if sort_by == 'expiry_asc' %}selected{% endif %}>Сначала ближайшие сроки</option>
+                    <option value="expiry_desc" {% if sort_by == 'expiry_desc' %}selected{% endif %}>Сначала дальние сроки</option>
+                    <option value="purchase_desc" {% if sort_by == 'purchase_desc' %}selected{% endif %}>Сначала новые покупки</option>
+                    <option value="purchase_asc" {% if sort_by == 'purchase_asc' %}selected{% endif %}>Сначала старые покупки</option>
+                    <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>По названию А-Я</option>
+                    <option value="name_desc" {% if sort_by == 'name_desc' %}selected{% endif %}>По названию Я-А</option>
+                    <option value="category_asc" {% if sort_by == 'category_asc' %}selected{% endif %}>По категории</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-outline-primary w-100" type="submit">Применить</button>
+                <a href="{{ url_for('main.products') }}" class="btn btn-outline-secondary w-100">Сброс</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        {% if products %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Количество</th>
+                            <th>Остаток</th>
+                            <th>Минимум</th>
+                            <th>Дата покупки</th>
+                            <th>Годен до</th>
+                            <th>Статус</th>
+                            <th>Источник</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for product in products %}
+                        <tr class="{% if product.is_low_stock %}table-warning{% endif %}">
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.category }}</td>
+                            <td>{{ product.quantity or "-" }}</td>
+                            <td>{{ product.stock_count }}</td>
+                            <td>{{ product.min_stock }}</td>
+                            <td>{{ product.purchase_date.strftime("%d.%m.%Y") }}</td>
+                            <td>{{ product.expiry_date.strftime("%d.%m.%Y") }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if product.status == 'fresh' %}bg-success
+                                    {% elif product.status == 'expiring' %}bg-warning text-dark
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ product.status_label }}
+                                </span>
+                                {% if product.is_low_stock %}
+                                    <div class="mt-1">
+                                        <span class="badge bg-dark">Мало товара</span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ product.source_label }}</td>
+                            <td class="d-flex flex-column gap-2">
+                                <a href="{{ url_for('main.edit_product', product_id=product.id) }}" class="btn btn-sm btn-outline-secondary">Изменить</a>
+
+                                {% if product.is_low_stock %}
+                                    <form action="{{ url_for('main.notify_supplier', product_id=product.id) }}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            Сообщить поставщику
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <form action="{{ url_for('main.delete_product', product_id=product.id) }}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirmDelete()">В корзину</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">По вашему запросу ничего не найдено.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

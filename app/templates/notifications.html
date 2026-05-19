@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="hero-badge">📬 Email-оповещения</div>
+        <div class="page-title">Уведомления</div>
+        <p class="page-subtitle">Проверка продуктов с истекающим сроком годности и отправка email-уведомлений.</p>
+    </div>
+    <form method="post">
+        <button type="submit" class="btn btn-primary">Отправить уведомление</button>
+    </form>
+</div>
+
+<div class="card smart-panel">
+    <div class="card-body">
+        {% if products %}
+            <div class="metric-chip-row mb-4">
+                <div class="metric-chip">⚠️ Требуют внимания: {{ products|length }}</div>
+                <div class="metric-chip">📅 Дата проверки: {{ today.strftime("%d.%m.%Y") }}</div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Годен до</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.expiry_date.strftime("%d.%m.%Y") }}</td>
+                            <td>
+                                <span class="badge {% if product.status == 'expired' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                    {{ product.status_label }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">Сейчас нет продуктов, по которым нужно отправлять уведомления.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="hero-badge">🍽 Подбор блюд</div>
+        <div class="page-title">Рецепты на основе холодильника</div>
+        <p class="page-subtitle">Система сравнивает состав рецептов с твоими продуктами и показывает, что можно приготовить прямо сейчас.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% if recipe_cards %}
+        {% for item in recipe_cards %}
+            <div class="col-lg-6">
+                <div class="card smart-panel h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <div>
+                                <h3 class="h4 mb-1">{{ item.recipe.title }}</h3>
+                                <p class="text-muted mb-0">{{ item.recipe.category }}</p>
+                            </div>
+
+                            {% if item.can_cook %}
+                                <span class="badge bg-success">Можно приготовить</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Не хватает ингредиентов</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="mb-3">{{ item.recipe.short_description }}</p>
+
+                        <div class="metric-chip-row mb-3">
+                            <div class="metric-chip">✅ Есть: {{ item.available_count }}</div>
+                            <div class="metric-chip">📦 Всего: {{ item.total_count }}</div>
+                            <div class="metric-chip">⚠️ Не хватает: {{ item.missing_count }}</div>
+                        </div>
+
+                        {% if item.missing %}
+                            <div class="highlight-box mb-3">
+                                <strong>Не хватает:</strong>
+                                <ul class="mb-0 mt-2">
+                                    {% for ingredient in item.missing %}
+                                        <li>{{ ingredient.name }} - {{ ingredient.amount }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% else %}
+                            <div class="status-banner success">Все ингредиенты уже есть в наличии.</div>
+                        {% endif %}
+
+                        <a href="{{ url_for('main.recipe_detail', recipe_id=item.recipe.id) }}" class="btn btn-primary">
+                            Открыть рецепт
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="card smart-panel">
+                <div class="card-body">
+                    <div class="empty-state">Рецептов пока нет.</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

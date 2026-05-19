@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="hero-badge">🥶 Управление запасами</div>
+        <div class="page-title">{{ title }}</div>
+        <p class="page-subtitle">Заполни информацию о продукте, чтобы система могла отслеживать срок годности и остатки.</p>
+    </div>
+</div>
+
+<div class="card smart-panel">
+    <div class="card-body">
+        <form method="post">
+            {{ form.hidden_tag() }}
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    {{ form.name.label(class="form-label") }}
+                    {{ form.name(class="form-control", placeholder="Например, Молоко") }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form.category.label(class="form-label") }}
+                    {{ form.category(class="form-control", placeholder="Например, Молочные продукты") }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form.quantity.label(class="form-label") }}
+                    {{ form.quantity(class="form-control", placeholder="1 л, 300 г, 2 шт") }}
+                </div>
+
+                <div class="col-md-3">
+                    {{ form.stock_count.label(class="form-label") }}
+                    {{ form.stock_count(class="form-control") }}
+                </div>
+
+                <div class="col-md-3">
+                    {{ form.min_stock.label(class="form-label") }}
+                    {{ form.min_stock(class="form-control") }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form.purchase_date.label(class="form-label") }}
+                    {{ form.purchase_date(class="form-control") }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form.storage_days.label(class="form-label") }}
+                    {{ form.storage_days(class="form-control") }}
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                {{ form.submit(class="btn btn-primary px-4") }}
+                <a href="{{ url_for('main.products') }}" class="btn btn-outline-secondary">Назад</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

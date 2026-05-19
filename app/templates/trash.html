@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="hero-badge">🗑 Безопасное удаление</div>
+        <div class="page-title">Корзина</div>
+        <p class="page-subtitle">Удалённые товары можно восстановить или убрать навсегда.</p>
+    </div>
+
+    {% if products %}
+        <form action="{{ url_for('main.clear_trash') }}" method="post">
+            <button type="submit" class="btn btn-outline-danger" onclick="return confirmClearTrash()">
+                Очистить корзину
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="card smart-panel">
+    <div class="card-body">
+        {% if products %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Количество</th>
+                            <th>Годен до</th>
+                            <th>Удалён</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.category }}</td>
+                            <td>{{ product.quantity or "-" }}</td>
+                            <td>{{ product.expiry_date.strftime("%d.%m.%Y") }}</td>
+                            <td>
+                                {% if product.deleted_at %}
+                                    {{ product.deleted_at.strftime("%d.%m.%Y %H:%M") }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-stack">
+                                    <form action="{{ url_for('main.restore_product', product_id=product.id) }}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Восстановить</button>
+                                    </form>
+                                    <form action="{{ url_for('main.permanent_delete_product', product_id=product.id) }}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirmPermanentDelete()">
+                                            Удалить навсегда
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">Корзина пуста.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

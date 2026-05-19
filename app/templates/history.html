@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="hero-badge">🕘 Журнал операций</div>
+        <div class="page-title">История</div>
+        <p class="page-subtitle">Отслеживание чеков, действий пользователя и товаров, добавленных через импорт.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card smart-panel h-100">
+            <div class="card-body">
+                <h3 class="mb-3">Загруженные чеки</h3>
+
+                {% if receipts %}
+                    <div class="info-list">
+                        {% for receipt in receipts %}
+                            <div class="info-item">
+                                <strong>{{ receipt.filename }}</strong>
+                                <span class="text-muted">{{ receipt.uploaded_at.strftime("%d.%m.%Y %H:%M") }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">Чеки ещё не загружались.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card smart-panel h-100">
+            <div class="card-body">
+                <h3 class="mb-3">Товары из чеков</h3>
+
+                {% if products %}
+                    <div class="info-list">
+                        {% for product in products %}
+                            <div class="info-item">
+                                <strong>{{ product.name }}</strong>
+                                <span class="text-muted">
+                                    {{ product.category }} · {{ product.purchase_date.strftime("%d.%m.%Y") }} · до {{ product.expiry_date.strftime("%d.%m.%Y") }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">Из чеков пока не было добавлено товаров.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card smart-panel h-100">
+            <div class="card-body">
+                <h3 class="mb-3">История действий</h3>
+
+                {% if action_logs %}
+                    <div class="info-list">
+                        {% for action in action_logs %}
+                            <div class="info-item">
+                                <strong>{{ action.description }}</strong>
+                                <span class="text-muted">{{ action.created_at.strftime("%d.%m.%Y %H:%M") }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">Действий пока не зафиксировано.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

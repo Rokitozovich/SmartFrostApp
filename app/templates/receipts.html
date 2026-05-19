@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="hero-badge">🧾 Импорт покупок</div>
+        <div class="page-title">Обработка чеков</div>
+        <p class="page-subtitle">Загрузи чек, проверь найденные позиции и добавь их в систему.</p>
+    </div>
+    <a href="{{ url_for('main.products') }}" class="btn btn-outline-secondary">К списку продуктов</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card smart-panel h-100">
+            <div class="card-body">
+                <h3 class="mb-3">Загрузка нового чека</h3>
+
+                <form method="post" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.receipt_image.label(class="form-label") }}
+                        {{ form.receipt_image(class="form-control") }}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary") }}
+                </form>
+
+                <hr class="soft-divider">
+
+                <div class="highlight-box">
+                    После загрузки система покажет найденные товары и предложит подтвердить импорт перед добавлением в список продуктов.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card smart-panel h-100">
+            <div class="card-body">
+                <h3 class="mb-3">Последний обработанный чек</h3>
+
+                {% if latest_receipt_data and last_receipt %}
+                    <div class="metric-chip-row mb-4">
+                        <div class="metric-chip">📄 {{ last_receipt.filename }}</div>
+                        <div class="metric-chip">🏪 {{ latest_receipt_data["store"] }}</div>
+                        <div class="metric-chip">🧩 Позиций: {{ latest_receipt_data["items"]|length }}</div>
+                    </div>
+
+                    {% if receipt_preview %}
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Продукт</th>
+                                        <th>Категория</th>
+                                        <th>Кол-во</th>
+                                        <th>Остаток</th>
+                                        <th>Мин.</th>
+                                        <th>Хранение</th>
+                                        <th>Годен до</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for item in receipt_preview %}
+                                    <tr>
+                                        <td>{{ item.name }}</td>
+                                        <td>{{ item.category }}</td>
+                                        <td>{{ item.quantity or "-" }}</td>
+                                        <td>{{ item.stock_count }}</td>
+                                        <td>{{ item.min_stock }}</td>
+                                        <td>{{ item.storage_days }} дн.</td>
+                                        <td>{{ item.expiry_date }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state">Чеки пока не загружались.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
